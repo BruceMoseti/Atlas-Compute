@@ -7,8 +7,7 @@ from transformers import LlamaConfig as ReferenceConfig
 from transformers import LlamaForCausalLM
 
 from atlas_compute.generate import greedy_tokens
-from atlas_compute.kernels import TunedNorm
-from atlas_compute.model import Llama, rms_norm
+from atlas_compute.model import Llama
 
 
 class RuntimeTests(unittest.TestCase):
@@ -69,9 +68,3 @@ class RuntimeTests(unittest.TestCase):
             stop = self.runtime.logits(prompt, seq, last_only=True).argmax().item()
         with self.runtime.pool(2, 8).sequence() as seq:
             self.assertEqual(list(greedy_tokens(self.runtime, seq, prompt, 3, {stop})), [])
-
-    def test_kernelforge_option_falls_back_on_cpu_without_loading_cuda(self):
-        adapter = TunedNorm(Path("not-needed-on-cpu.json"))
-        values, weight = torch.randn(3, 48), torch.ones(48)
-        torch.testing.assert_close(adapter(values, weight, 1e-5), rms_norm(values, weight, 1e-5))
-        self.assertEqual((adapter.selected_calls, adapter.fallback_calls), (0, 1))

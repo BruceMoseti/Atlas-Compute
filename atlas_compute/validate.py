@@ -59,11 +59,19 @@ def validate(path: Path) -> dict:
     token_stream = tokenizer.encode("The small book is on the table.", add_special_tokens=False)
     layers, heads, width = cfg.cache_shape
     contiguous = torch.empty((len(LIVE_LENGTHS), layers, 2, heads, CONTEXT_LIMIT, width), dtype=model.dtype)
+    prefix_bytes = []
     with ExitStack() as stack:
-        for length in LIVE_LENGTHS:
+        for i, length in enumerate(LIVE_LENGTHS):
             seq = stack.enter_context(pool.sequence())
             ids = (token_stream * ((length + len(token_stream) - 1) // len(token_stream)))[:length]
+            before = pool.resident_bytes
             model.logits(ids, seq, last_only=True)
+            slot = contiguous[i]
+            prefix_bytes.append({
+                "tokens": length,
+                "paged_tensor_bytes": pool.resident_bytes - before,
+                "static_tensor_bytes": slot.numel() * slot.element_size(),
+            })
         paged_bytes = pool.resident_bytes
         live_pages = pool.live_pages
     with (path / "model.safetensors").open("rb") as weights:
@@ -77,6 +85,7 @@ def validate(path: Path) -> dict:
             "static_tokens_per_sequence": CONTEXT_LIMIT, "tokens_per_page": PAGE_TOKENS,
             "live_pages": live_pages, "paged_tensor_bytes": paged_bytes,
             "static_tensor_bytes": contiguous.numel() * contiguous.element_size(),
+            "per_prefix": prefix_bytes,
             "pages_in_use_after_close": pool.live_pages,
         },
     }

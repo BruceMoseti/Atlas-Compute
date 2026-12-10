@@ -6,7 +6,6 @@ import torch
 from transformers import AutoTokenizer
 
 from .generate import greedy_tokens
-from .kernels import TunedNorm
 from .model import Llama
 from .placement import GPU, Job, simulate
 
@@ -22,7 +21,6 @@ def main() -> None:
     generate.add_argument("--threads", type=int, default=2)
     generate.add_argument("--page-tokens", type=int, default=16)
     generate.add_argument("--max-pages", type=int, default=32)
-    generate.add_argument("--kernelforge-cache", type=Path)
     placement = commands.add_parser("placement", help="run the explicitly simulated GPU placement comparison")
     placement.add_argument("trace", type=Path)
     args = parser.parse_args()
@@ -41,8 +39,7 @@ def main() -> None:
             if args.device == "cuda" and not torch.cuda.is_available():
                 raise ValueError("no CUDA device is available")
             torch.set_num_threads(args.threads)
-            norm = TunedNorm(args.kernelforge_cache) if args.kernelforge_cache else None
-            model = Llama.load(args.model, device=args.device, norm=norm)
+            model = Llama.load(args.model, device=args.device)
             tokenizer = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
             prompt = tokenizer.encode(args.prompt, add_special_tokens=False)
             pool = model.pool(args.page_tokens, args.max_pages)
@@ -52,8 +49,6 @@ def main() -> None:
                 "device": args.device, "precision": "float32", "prompt_tokens": len(prompt),
                 "token_ids": output, "completion": tokenizer.decode(output, skip_special_tokens=True),
                 "kv_pool_resident_bytes": pool.resident_bytes, "kv_pages_in_use": pool.live_pages,
-                "kernelforge_calls": norm.selected_calls if norm else 0,
-                "torch_norm_calls": norm.fallback_calls if norm else None,
             }
         print(json.dumps(result, indent=2))
     except (OSError, ValueError, TypeError, KeyError, MemoryError) as exc:

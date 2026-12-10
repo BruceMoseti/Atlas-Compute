@@ -81,7 +81,7 @@ class LlamaConfig:
 
 class Llama:
     def __init__(self, config: LlamaConfig, weights: dict[str, torch.Tensor],
-                 *, device: str = "cpu", dtype: torch.dtype = torch.float32, norm=None) -> None:
+                 *, device: str = "cpu", dtype: torch.dtype = torch.float32) -> None:
         self.config = config
         self.device, self.dtype = torch.device(device), dtype
         self.weights = {}
@@ -89,7 +89,6 @@ class Llama:
             if name not in weights or tuple(weights[name].shape) != shape:
                 raise ValueError(f"missing or wrong shape for {name}; expected {shape}")
             self.weights[name] = weights[name].detach().to(device=self.device, dtype=dtype)
-        self.norm = norm or rms_norm
         frequencies = config.rope_theta ** (
             -torch.arange(0, config.head_dim, 2, device=self.device, dtype=torch.float32)
             / config.head_dim
@@ -136,7 +135,7 @@ class Llama:
                 def weight(name: str, layer_prefix: str = prefix) -> torch.Tensor:
                     return w[f"{layer_prefix}{name}.weight"]
 
-                h = self.norm(x, weight("input_layernorm"), cfg.rms_norm_eps)
+                h = rms_norm(x, weight("input_layernorm"), cfg.rms_norm_eps)
                 q = F.linear(h, weight("self_attn.q_proj")).view(n, -1, cfg.head_dim).transpose(0, 1)
                 k = F.linear(h, weight("self_attn.k_proj")).view(n, -1, cfg.head_dim).transpose(0, 1)
                 v = F.linear(h, weight("self_attn.v_proj")).view(n, -1, cfg.head_dim).transpose(0, 1)
@@ -147,10 +146,10 @@ class Llama:
                     attn_mask=allowed,
                 )
                 x = x + F.linear(attn.transpose(0, 1).reshape(n, -1), weight("self_attn.o_proj"))
-                h = self.norm(x, weight("post_attention_layernorm"), cfg.rms_norm_eps)
+                h = rms_norm(x, weight("post_attention_layernorm"), cfg.rms_norm_eps)
                 gated = F.silu(F.linear(h, weight("mlp.gate_proj"))) * F.linear(h, weight("mlp.up_proj"))
                 x = x + F.linear(gated, weight("mlp.down_proj"))
-            output = self.norm(x[-1:] if last_only else x, w["model.norm.weight"], cfg.rms_norm_eps)
+            output = rms_norm(x[-1:] if last_only else x, w["model.norm.weight"], cfg.rms_norm_eps)
             return F.linear(output, embed if cfg.tie_word_embeddings else w["lm_head.weight"])
 
 

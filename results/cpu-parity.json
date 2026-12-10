@@ -74,6 +74,23 @@
     "live_pages": 25,
     "paged_tensor_bytes": 18432000,
     "static_tensor_bytes": 70778880,
+    "per_prefix": [
+      {
+        "tokens": 31,
+        "paged_tensor_bytes": 1474560,
+        "static_tensor_bytes": 23592960
+      },
+      {
+        "tokens": 94,
+        "paged_tensor_bytes": 4423680,
+        "static_tensor_bytes": 23592960
+      },
+      {
+        "tokens": 257,
+        "paged_tensor_bytes": 12533760,
+        "static_tensor_bytes": 23592960
+      }
+    ],
     "pages_in_use_after_close": 0
   }
 }
