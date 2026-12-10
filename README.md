@@ -2,9 +2,9 @@
 
 # Atlas Compute
 
-**A standalone Llama inference runtime that allocates attention cache in reusable pages.**
+**A standalone lab for paged Llama inference, tensor compilation, and recoverable training.**
 
-[Results](#cache-study) · [Demo](#demo) · [Architecture](#architecture) · [Run it](#run-it) · [Design notes](docs/DESIGN.md)
+[Inference](#cache-study) · [Compiler](#tensor-compiler) · [Training](#training-recovery) · [Run it](#run-it) · [Design notes](docs/DESIGN.md)
 
 </div>
 
@@ -60,6 +60,33 @@ The [simulator](atlas_compute/placement.py) compares two policies on the same tr
 
 In the [eight-job fixture](results/placement-simulation.json), both policies complete seven jobs and reject one that cannot fit. Mean simulated wait is **56.3 ms** for round robin vs. **22.4 ms** for earliest finish. The profile durations are **assumed**, not measured. This shows how the policy makes decisions, not what a cluster will achieve.
 
+## Tensor Compiler
+
+Can a small graph compiler eliminate intermediate tensors without changing the
+result? The compiler imports a restricted PyTorch FX graph into static,
+float32 SSA, checks shapes, folds scalar constants, removes dead and duplicate
+operations, fuses single-use elementwise chains and reuses scratch buffers
+after their last reader. It emits C++ and CUDA rather than delegating the
+compilation to `torch.compile`.
+
+For `relu(x @ weight + bias) * 0.5` with an unused operation in the input graph,
+five traced operations become **two native stages**: matrix multiplication
+and a fused epilogue. Across four CPU shapes (including odd tile dimensions),
+the [largest error versus eager PyTorch](results/compiler-cpu.json) was
+**1.91e-6**. LLVM also emitted `sm_80` PTX for the tiled shared-memory GEMM
+and the epilogue. That is an offline compilation check, not a GPU speed or
+correctness result.
+
+## Training Recovery
+
+Two real Gloo processes train a one-layer causal transformer on synthetic
+tokens with a fixed global batch. The experiment saves after step 2, exits
+rank 0 abruptly after step 3, then launches a fresh process group. The
+resumed run replays the lost step and matches the uninterrupted run's
+losses, optimizer state, and final weights exactly on CPU. See the
+[recovery record](results/training-cpu.json). Both ranks run on one machine;
+there is no distributed GPU scaling claim.
+
 ## Run it
 
 Use Python 3.12 and `make`. No separate scheduler or checkout is needed. The unit tests need no checkpoint download. `make model` fetches about 270 MB and checks the file hashes.
@@ -85,12 +112,24 @@ make demo
 make validate
 make simulation
 make -s figure | cmp - results/kv-capacity.svg
+make -s compiler-demo           # uses a local clang++ toolchain
+make -s training                # runs the CPU interruption experiment
 ```
 
 Use `python -m atlas_compute generate --help` for a custom prompt, token limit, or page budget. The placement experiment runs separately with `make simulation`; it does not dispatch inference jobs in the runtime.
 
+On an NVIDIA Linux host with a matching CUDA PyTorch and CuPy installation,
+run `python -m atlas_compute.compiler_demo --device cuda`. With at least two
+physical CUDA devices and NCCL, run `python -m atlas_compute.training --device cuda`.
+The compiler can also print the emitted device source with
+`python -m atlas_compute.compiler_demo --emit-cuda`.
+
 ## What is not measured yet
 
-The cache is single-threaded and the demo decodes one sequence at a time. No continuous batching, physical GPU scheduling, or inference speedup is claimed. The next experiment would measure both memory and decode throughput across a range of context lengths. See the [design notes](docs/DESIGN.md) for the cache geometry and experimental limits.
+The cache is single-threaded and the demo decodes one sequence at a time. The
+compiler is separate from Llama inference and only accepts static contiguous
+float32 inputs with no gradients. Real CUDA benchmarks, NCCL scaling, FSDP,
+continuous batching, and integration with a live scheduler remain unmeasured
+or unimplemented. See the [design notes](docs/DESIGN.md) for experimental limits.
 
 **Sources:** [SmolLM2 checkpoint](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac) (Apache 2.0, model files not included); [PagedAttention paper](https://arxiv.org/abs/2309.06180).

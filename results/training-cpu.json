@@ -1,0 +1,24 @@
+{
+  "device": "cpu",
+  "backend": "gloo",
+  "ranks": 2,
+  "global_batch": 8,
+  "tokens_per_sequence": 16,
+  "steps": 6,
+  "checkpoint_step": 2,
+  "rank_0_exited_after_step": 3,
+  "resumed_losses": [
+    4.364688873291016,
+    4.385483741760254,
+    4.220076560974121,
+    4.265444278717041
+  ],
+  "uninterrupted_losses_after_checkpoint": [
+    4.364688873291016,
+    4.385483741760254,
+    4.220076560974121,
+    4.265444278717041
+  ],
+  "max_final_weight_error": 0.0,
+  "optimizer_state_matches": true
+}

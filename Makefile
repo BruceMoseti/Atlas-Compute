@@ -1,7 +1,7 @@
 PYTHON ?= python3
 MODEL := .artifacts/smollm2
 
-.PHONY: test model demo validate simulation figure
+.PHONY: test model demo validate simulation figure compiler-demo training
 
 test:
 	$(PYTHON) -m unittest discover -s tests
@@ -20,3 +20,9 @@ simulation:
 
 figure:
 	$(PYTHON) scripts/plot_cache.py
+
+compiler-demo:
+	$(PYTHON) -m atlas_compute.compiler_demo
+
+training:
+	$(PYTHON) -m atlas_compute.training
