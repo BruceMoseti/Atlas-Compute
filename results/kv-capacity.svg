@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 458" width="920" height="458" role="img"
+ aria-labelledby="title desc">
+  <title id="title">KV storage: pages versus fixed slots</title>
+  <desc id="desc">Model cache tensors used 18.4 megabytes with pages and 70.8
+  megabytes with fixed slots for the same three prefixes, about 74 percent less storage.</desc>
+  <defs>
+    <pattern id="slots" patternUnits="userSpaceOnUse" width="11.562500" height="24">
+      <path d="M0 0v24" stroke="#c5ad82" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <style>
+    text {font-family: "Avenir Next", "Segoe UI", sans-serif; fill:#212d23}
+    .mono {font-family: Menlo, Consolas, monospace; letter-spacing:1px; font-size:12px}
+    .label {font-size:15px; font-weight:600}
+    .small {font-size:13px; fill:#5b5446}
+    .on-dark {fill:#faf5e7}
+  </style>
+  <rect width="920" height="458" rx="22" fill="#faf5e7"/>
+  <path d="M0 22Q0 0 22 0h876q22 0 22 22v2H0z" fill="#2b614c"/>
+  <text x="36" y="54" class="mono">ATLAS COMPUTE / RUNTIME STUDY 01</text>
+  <text x="36" y="96" font-size="35" font-weight="700">Room to grow, without reserving it all.</text>
+  <text x="36" y="124" class="small">SmolLM2-135M-Instruct / Same three prefixes, same 512-token limit per request</text>
+  <text x="36" y="171" class="mono">CACHE SLOTS / TOKEN CAPACITY</text>
+  <text x="36" y="219" class="label">31 tokens</text><rect x="140" y="202" width="370" height="24" rx="4" fill="#f6ead3"/><rect x="140" y="202" width="370" height="24" rx="4" fill="url(#slots)"/><rect x="140" y="202" width="23.12" height="24" rx="3" fill="#2b614c"/><text x="524" y="219" class="small">32 / 512</text>
+<text x="36" y="274" class="label">94 tokens</text><rect x="140" y="257" width="370" height="24" rx="4" fill="#f6ead3"/><rect x="140" y="257" width="370" height="24" rx="4" fill="url(#slots)"/><rect x="140" y="257" width="69.38" height="24" rx="3" fill="#2b614c"/><text x="524" y="274" class="small">96 / 512</text>
+<text x="36" y="329" class="label">257 tokens</text><rect x="140" y="312" width="370" height="24" rx="4" fill="#f6ead3"/><rect x="140" y="312" width="370" height="24" rx="4" fill="url(#slots)"/><rect x="140" y="312" width="196.56" height="24" rx="3" fill="#2b614c"/><text x="524" y="329" class="small">272 / 512</text>
+  <rect x="36" y="371" width="13" height="13" rx="2" fill="#2b614c"/>
+  <text x="58" y="382" class="small">Reserved by pages</text>
+  <rect x="192" y="371" width="13" height="13" rx="2" fill="#f6ead3" stroke="#c5ad82"/>
+  <text x="214" y="382" class="small">Remainder reserved only by fixed slots</text>
+  <rect x="624" y="146" width="260" height="265" rx="15" fill="#263b2e"/>
+  <text x="646" y="178" class="mono on-dark">KV TENSOR STORAGE</text>
+  <text x="646" y="244" class="on-dark" font-size="58" font-weight="700">74%</text>
+  <text x="646" y="275" class="label on-dark">less storage in this test</text>
+  <path d="M646 294H863" stroke="#718477"/>
+  <text x="646" y="329" class="label on-dark">18.4 MB / paged</text>
+  <text x="646" y="359" class="label on-dark">70.8 MB / fixed slots</text>
+  <text x="36" y="436" class="small">CPU test, FP32. Cache tensors only: excludes weights, temporary tensors and allocator overhead.</text>
+</svg>

@@ -1,0 +1,6 @@
+{
+  "state": "SUCCEEDED",
+  "executor": "docker",
+  "image": "busybox:1.37",
+  "stdout": "atlas Docker executor OK"
+}

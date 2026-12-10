@@ -1,0 +1,17 @@
+{
+  "profile_source": "Illustrative durations chosen to exercise the policy; not GPU measurements",
+  "gpus": [
+    {"name": "small", "capacity_mib": 8000, "profile_ms": {"short": 18, "long": 130}},
+    {"name": "large", "capacity_mib": 16000, "profile_ms": {"short": 16, "long": 65}}
+  ],
+  "jobs": [
+    {"arrival_ms": 0, "workload": "long", "memory_mib": 7000},
+    {"arrival_ms": 1, "workload": "short", "memory_mib": 3000},
+    {"arrival_ms": 4, "workload": "short", "memory_mib": 3000},
+    {"arrival_ms": 12, "workload": "long", "memory_mib": 13000},
+    {"arrival_ms": 22, "workload": "short", "memory_mib": 3000},
+    {"arrival_ms": 35, "workload": "long", "memory_mib": 20000},
+    {"arrival_ms": 51, "workload": "short", "memory_mib": 3000},
+    {"arrival_ms": 60, "workload": "long", "memory_mib": 7000}
+  ]
+}

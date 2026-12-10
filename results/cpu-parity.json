@@ -1,0 +1,79 @@
+{
+  "device": "cpu (arm64)",
+  "os": "macOS-27.2.1-arm64-arm-64bit",
+  "torch": "2.11.0",
+  "transformers": "4.57.6",
+  "precision": "float32",
+  "checkpoint_sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+  "atol": 0.0002,
+  "rtol": 2e-05,
+  "greedy_parity": [
+    {
+      "prompt": "The capital of France is",
+      "greedy_token_ids": [
+        7042,
+        30,
+        7042,
+        314,
+        260,
+        3995,
+        2240,
+        281,
+        4649,
+        284,
+        260,
+        3575
+      ],
+      "max_abs_logit_error": 5.340576171875e-05
+    },
+    {
+      "prompt": "A triangle has",
+      "greedy_token_ids": [
+        253,
+        3159,
+        282,
+        216,
+        33,
+        32,
+        284,
+        253,
+        4614,
+        282,
+        216,
+        33
+      ],
+      "max_abs_logit_error": 3.528594970703125e-05
+    },
+    {
+      "prompt": "Prior to writing code, we checked the requirements and found",
+      "greedy_token_ids": [
+        338,
+        260,
+        2909,
+        736,
+        325,
+        5712,
+        327,
+        260,
+        3856,
+        30,
+        198,
+        198
+      ],
+      "max_abs_logit_error": 3.62396240234375e-05
+    }
+  ],
+  "kv_capacity": {
+    "simultaneous_prefix_lengths": [
+      31,
+      94,
+      257
+    ],
+    "static_tokens_per_sequence": 512,
+    "tokens_per_page": 16,
+    "live_pages": 25,
+    "paged_tensor_bytes": 18432000,
+    "static_tensor_bytes": 70778880,
+    "pages_in_use_after_close": 0
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "mode": "simulation",
+  "profile_source": "Illustrative durations chosen to exercise the policy; not GPU measurements",
+  "round_robin": {
+    "completed": 7,
+    "rejected": 1,
+    "mean_wait_ms": 56.285714285714285,
+    "p99_completion_ms": 236,
+    "placements": [
+      {
+        "job": 0,
+        "workload": "long",
+        "gpu": "small",
+        "arrival_ms": 0,
+        "start_ms": 0,
+        "finish_ms": 130
+      },
+      {
+        "job": 1,
+        "workload": "short",
+        "gpu": "large",
+        "arrival_ms": 1,
+        "start_ms": 1,
+        "finish_ms": 17
+      },
+      {
+        "job": 2,
+        "workload": "short",
+        "gpu": "small",
+        "arrival_ms": 4,
+        "start_ms": 130,
+        "finish_ms": 148
+      },
+      {
+        "job": 3,
+        "workload": "long",
+        "gpu": "large",
+        "arrival_ms": 12,
+        "start_ms": 17,
+        "finish_ms": 82
+      },
+      {
+        "job": 4,
+        "workload": "short",
+        "gpu": "small",
+        "arrival_ms": 22,
+        "start_ms": 148,
+        "finish_ms": 166
+      },
+      {
+        "job": 6,
+        "workload": "short",
+        "gpu": "large",
+        "arrival_ms": 51,
+        "start_ms": 82,
+        "finish_ms": 98
+      },
+      {
+        "job": 7,
+        "workload": "long",
+        "gpu": "small",
+        "arrival_ms": 60,
+        "start_ms": 166,
+        "finish_ms": 296
+      }
+    ]
+  },
+  "profiled": {
+    "completed": 7,
+    "rejected": 1,
+    "mean_wait_ms": 22.428571428571427,
+    "p99_completion_ms": 135,
+    "placements": [
+      {
+        "job": 0,
+        "workload": "long",
+        "gpu": "large",
+        "arrival_ms": 0,
+        "start_ms": 0,
+        "finish_ms": 65
+      },
+      {
+        "job": 1,
+        "workload": "short",
+        "gpu": "small",
+        "arrival_ms": 1,
+        "start_ms": 1,
+        "finish_ms": 19
+      },
+      {
+        "job": 2,
+        "workload": "short",
+        "gpu": "small",
+        "arrival_ms": 4,
+        "start_ms": 19,
+        "finish_ms": 37
+      },
+      {
+        "job": 3,
+        "workload": "long",
+        "gpu": "large",
+        "arrival_ms": 12,
+        "start_ms": 65,
+        "finish_ms": 130
+      },
+      {
+        "job": 4,
+        "workload": "short",
+        "gpu": "small",
+        "arrival_ms": 22,
+        "start_ms": 37,
+        "finish_ms": 55
+      },
+      {
+        "job": 6,
+        "workload": "short",
+        "gpu": "small",
+        "arrival_ms": 51,
+        "start_ms": 55,
+        "finish_ms": 73
+      },
+      {
+        "job": 7,
+        "workload": "long",
+        "gpu": "large",
+        "arrival_ms": 60,
+        "start_ms": 130,
+        "finish_ms": 195
+      }
+    ]
+  }
+}

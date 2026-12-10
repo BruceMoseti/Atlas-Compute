@@ -1,0 +1,25 @@
+{
+  "state": "SUCCEEDED",
+  "executor": "process",
+  "prompt": "The capital of France is",
+  "inference": {
+    "device": "cpu",
+    "precision": "float32",
+    "prompt_tokens": 5,
+    "token_ids": [
+      7042,
+      30,
+      7042,
+      314,
+      260,
+      3995,
+      2240,
+      281
+    ],
+    "completion": " Paris. Paris is the largest city in",
+    "kv_pool_resident_bytes": 737280,
+    "kv_pages_in_use": 0,
+    "kernelforge_calls": 0,
+    "torch_norm_calls": null
+  }
+}
